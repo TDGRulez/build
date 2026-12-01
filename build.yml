@@ -1,0 +1,40 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create project files
+        run: |
+          for n in 1 2; do
+            if [ ! -f scripts/part$n.sh ]; then
+              echo "Lipseste fisierul scripts/part$n.sh"; exit 1
+            fi
+            bash scripts/part$n.sh
+            if [ ! -f .part_${n}_ok ]; then
+              echo "Fisierul scripts/part$n.sh este incomplet (a fost copiat partial)"; exit 1
+            fi
+          done
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+
+      - name: Build debug APK
+        run: gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TDG-YT-CONVERT-apk
+          path: app/build/outputs/apk/debug/*.apk
