@@ -3,6 +3,11 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
+    inputs:
+      latest_lib:
+        description: "Foloseste ultima versiune a bibliotecii de descarcare (bifeaza daca YouTube a schimbat ceva)"
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -12,7 +17,7 @@ jobs:
 
       - name: Create project files
         run: |
-          for n in 1 2; do
+          for n in 1 2 3; do
             if [ ! -f scripts/part$n.sh ]; then
               echo "Lipseste fisierul scripts/part$n.sh"; exit 1
             fi
@@ -21,6 +26,16 @@ jobs:
               echo "Fisierul scripts/part$n.sh este incomplet (a fost copiat partial)"; exit 1
             fi
           done
+
+      - name: Library version
+        run: |
+          VER=0.18.1
+          if [ "${{ github.event.inputs.latest_lib }}" = "true" ]; then
+            NEW=$(curl -s https://repo1.maven.org/maven2/io/github/junkfood02/youtubedl-android/library/maven-metadata.xml | grep -oP '(?<=<release>)[^<]+' || true)
+            if [ -n "$NEW" ]; then VER=$NEW; fi
+          fi
+          echo "Folosesc biblioteca de descarcare versiunea $VER"
+          echo "YTDL_VERSION=$VER" >> $GITHUB_ENV
 
       - uses: actions/setup-java@v4
         with:
