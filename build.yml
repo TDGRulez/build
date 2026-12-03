@@ -17,7 +17,7 @@ jobs:
 
       - name: Create project files
         run: |
-          for n in 1 2 3; do
+          for n in 1 2 3 4; do
             if [ ! -f scripts/part$n.sh ]; then
               echo "Lipseste fisierul scripts/part$n.sh"; exit 1
             fi
